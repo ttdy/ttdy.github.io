@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>接口解析</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; padding: 18px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: #0f1115; color: #e6e9ef;
+  }
+  .wrap { max-width: 1000px; margin: 0 auto; }
+  h1 { font-size: 18px; margin: 0 0 4px; font-weight: 600; }
+  .sub { color: #8b93a3; font-size: 12px; margin-bottom: 16px; }
+  .card { background: #171a21; border: 1px solid #262b36; border-radius: 10px; padding: 14px; margin-bottom: 14px; }
+  label { display: block; font-size: 12px; color: #9aa3b3; margin-bottom: 6px; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; }
+  input[type=text] {
+    flex: 1 1 320px; min-width: 0; padding: 11px 12px; font-size: 14px;
+    background: #0e1015; color: #e6e9ef; border: 1px solid #2c3340; border-radius: 8px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  input[type=text]:focus { outline: none; border-color: #4c8dff; }
+  button {
+    padding: 11px 16px; font-size: 14px; border: 0; border-radius: 8px; cursor: pointer;
+    background: #2c3340; color: #e6e9ef; white-space: nowrap;
+  }
+  button:hover { background: #353d4d; }
+  button.primary { background: #2f6bff; color: #fff; }
+  button.primary:hover { background: #2a5fe0; }
+  button:disabled { opacity: .5; cursor: not-allowed; }
+  .quick { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+  .quick button { padding: 7px 11px; font-size: 12px; background: #20252f; }
+  .quick button:hover { background: #2a303c; }
+  .status { font-size: 12px; color: #9aa3b3; margin-bottom: 8px; display: flex; gap: 14px; flex-wrap: wrap; align-items: center; }
+  .badge { padding: 2px 8px; border-radius: 999px; font-size: 11px; }
+  .badge.ok { background: rgba(46,160,67,.18); color: #56d364; }
+  .badge.err { background: rgba(248,81,73,.18); color: #ff7b72; }
+  .badge.load { background: rgba(255,196,0,.15); color: #f2cc60; }
+  .out { position: relative; }
+  pre {
+    margin: 0; padding: 14px; border-radius: 8px; background: #0b0d11; border: 1px solid #222834;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12.5px;
+    line-height: 1.55; max-height: 62vh; overflow: auto; white-space: pre-wrap; word-break: break-all;
+  }
+  .key { color: #79c0ff; } .str { color: #a5d6a7; } .num { color: #ffab70; } .bool { color: #d2a8ff; } .null { color: #8b949e; }
+  .toolbar { display: flex; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; }
+  .toolbar button { padding: 7px 12px; font-size: 12px; }
+  .hidden { display: none !important; }
+  .errbox { color: #ff7b72; font-size: 13px; padding: 12px; background: rgba(248,81,73,.08); border: 1px solid rgba(248,81,73,.3); border-radius: 8px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>接口解析</h1>
+  <div class="sub">通过 Cloudflare 中转读取被运营商屏蔽的接口，返回原始 JSON。</div>
+
+  <div class="card">
+    <label>接口地址</label>
+    <div class="row">
+      <input id="url" type="text" spellcheck="false" placeholder="https://example.com/api.php/provide/vod/?ac=list" value="https://fqzy.me/api.php/provide/vod/?ac=list">
+      <button id="go" class="primary">解析</button>
+    </div>
+    <div class="quick" id="quick">
+      <button data-url="https://fqzy.me/api.php/provide/vod/?ac=list">分类列表</button>
+      <button data-url="https://fqzy.me/api.php/provide/vod/?ac=videolist&pg=1">第1页视频</button>
+      <button data-url="https://fqzy.me/api.php/provide/vod/?ac=videolist&t=39&pg=1">AI短剧(39)</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="status">
+      <span id="state" class="badge load">就绪</span>
+      <span id="meta"></span>
+    </div>
+    <div class="toolbar">
+      <button id="copy">复制原始内容</button>
+      <button id="toggle">显示原始</button>
+      <button id="open">新窗口打开</button>
+    </div>
+    <div class="out">
+      <pre id="out">填好地址后点「解析」。</pre>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var RELAY = 'https://tvgg.de5.net/api/relay?token=vb-relay-7c41f0a9&u=';
+  var $url = document.getElementById('url');
+  var $go = document.getElementById('go');
+  var $out = document.getElementById('out');
+  var $state = document.getElementById('state');
+  var $meta = document.getElementById('meta');
+  var $copy = document.getElementById('copy');
+  var $toggle = document.getElementById('toggle');
+  var $open = document.getElementById('open');
+  var lastRaw = '';
+  var showRaw = false;
+
+  function setState(text, cls) {
+    $state.textContent = text;
+    $state.className = 'badge ' + cls;
+  }
+
+  function esc(s) {
+    return s.replace(/[&<>]/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c];
+    });
+  }
+
+  function highlight(json) {
+    var s = esc(json);
+    return s.replace(
+      /("(\\u[a-zA-Z0-9]{4}|\\[^u]|[^\\"])*"(\s*:)?|\b(true|false|null)\b|-?\d+(?:\.\d*)?(?:[eE][+\-]?\d+)?)/g,
+      function (m) {
+        var cls = 'num';
+        if (/^"/.test(m)) cls = /:$/.test(m) ? 'key' : 'str';
+        else if (/true|false/.test(m)) cls = 'bool';
+        else if (/null/.test(m)) cls = 'null';
+        return '<span class="' + cls + '">' + m + '</span>';
+      }
+    );
+  }
+
+  function render() {
+    if (!lastRaw) return;
+    if (showRaw) {
+      $out.textContent = lastRaw;
+      return;
+    }
+    try {
+      var pretty = JSON.stringify(JSON.parse(lastRaw), null, 2);
+      $out.innerHTML = highlight(pretty);
+    } catch (e) {
+      $out.textContent = lastRaw;
+    }
+  }
+
+  function buildRelayUrl(target) {
+    return RELAY + encodeURIComponent(target);
+  }
+
+  function parse() {
+    var target = $url.value.trim();
+    if (!target) { setState('请输入地址', 'err'); return; }
+    if (!/^https?:\/\//i.test(target)) { setState('地址需以 http/https 开头', 'err'); return; }
+    var relayUrl = buildRelayUrl(target);
+    setState('加载中…', 'load');
+    $meta.textContent = '';
+    $out.textContent = '请求中…';
+    lastRaw = '';
+    $go.disabled = true;
+    var t0 = Date.now();
+    fetch(relayUrl, { cache: 'no-store' })
+      .then(function (r) {
+        return r.text().then(function (txt) { return { status: r.status, txt: txt }; });
+      })
+      .then(function (res) {
+        var ms = Date.now() - t0;
+        lastRaw = res.txt;
+        showRaw = false;
+        $toggle.textContent = '显示原始';
+        var ok = res.status >= 200 && res.status < 300;
+        setState(ok ? '成功 ' + res.status : '失败 ' + res.status, ok ? 'ok' : 'err');
+        var size = new Blob([res.txt]).size;
+        $meta.textContent = '耗时 ' + ms + 'ms · ' + (size >= 1024 ? (size / 1024).toFixed(1) + 'KB' : size + 'B');
+        render();
+      })
+      .catch(function (e) {
+        setState('请求出错', 'err');
+        $out.innerHTML = '<span class="errbox">' + esc(String(e && e.message ? e.message : e)) + '</span>';
+      })
+      .then(function () { $go.disabled = false; });
+  }
+
+  $go.addEventListener('click', parse);
+  $url.addEventListener('keydown', function (e) { if (e.key === 'Enter') parse(); });
+
+  document.getElementById('quick').addEventListener('click', function (e) {
+    var b = e.target.closest('button');
+    if (!b) return;
+    $url.value = b.dataset.url;
+    parse();
+  });
+
+  $copy.addEventListener('click', function () {
+    if (!lastRaw) return;
+    var done = function () { var t = $copy.textContent; $copy.textContent = '已复制'; setTimeout(function () { $copy.textContent = t; }, 1200); };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(lastRaw).then(done, function () { fallbackCopy(lastRaw, done); });
+    } else {
+      fallbackCopy(lastRaw, done);
+    }
+  });
+
+  function fallbackCopy(text, cb) {
+    var ta = document.createElement('textarea');
+    ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); cb && cb(); } catch (e) {}
+    document.body.removeChild(ta);
+  }
+
+  $toggle.addEventListener('click', function () {
+    if (!lastRaw) return;
+    showRaw = !showRaw;
+    $toggle.textContent = showRaw ? '格式化显示' : '显示原始';
+    render();
+  });
+
+  $open.addEventListener('click', function () {
+    var target = $url.value.trim();
+    if (!target) return;
+    window.open(buildRelayUrl(target), '_blank');
+  });
+})();
+</script>
+</body>
+</html>
