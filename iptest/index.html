@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>优选 IP 测速</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body { margin: 0; padding: 16px; background: #0e0e13; color: #e8e8f0;
+    font-family: "PingFang SC", system-ui, -apple-system, sans-serif; }
+  h1 { font-size: 17px; margin: 0 0 6px; }
+  .tip { font-size: 12px; color: #9090a0; line-height: 1.6; margin-bottom: 14px; }
+  label { display: block; font-size: 12px; color: #9aa3b3; margin-bottom: 6px; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+  input[type=text] {
+    flex: 1 1 240px; min-width: 0; padding: 11px 12px; font-size: 14px;
+    background: #0e1015; color: #e8e8f0; border: 1px solid #2c3340; border-radius: 8px;
+    font-family: ui-monospace, Menlo, Consolas, monospace;
+  }
+  input[type=text]:focus { outline: none; border-color: #4c8dff; }
+  button { font: inherit; border: 0; border-radius: 8px; padding: 11px 16px; cursor: pointer; }
+  #run { background: #2563eb; color: #fff; font-weight: 600; white-space: nowrap; }
+  #run:disabled { opacity: .55; }
+  #copyAll { background: #2a2a38; color: #e8e8f0; }
+  .quick { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+  .quick button { padding: 7px 11px; font-size: 12px; background: #20252f; color: #b8b8c8; }
+  .quick button:hover { background: #2a303c; }
+  .info { font-size: 12px; color: #9aa3b3; margin-bottom: 10px; padding: 10px 12px;
+    background: #14161d; border: 1px solid #22262f; border-radius: 8px; line-height: 1.6; }
+  .info b { color: #e8e8f0; }
+  .prog { font-size: 13px; color: #9090a0; margin-bottom: 10px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { padding: 8px 6px; border-bottom: 1px solid #22222e; text-align: left; }
+  th { color: #9090a0; font-weight: 500; position: sticky; top: 0; background: #0e0e13; }
+  td.ip { font-family: ui-monospace, Menlo, monospace; }
+  .ms { font-variant-numeric: tabular-nums; }
+  .fast { color: #4ade80; } .mid { color: #fbbf24; } .slow { color: #f87171; } .dead { color: #666; }
+  .rank { color: #6b7280; width: 28px; }
+  .own { color: #60a5fa; font-size: 11px; }
+  .summary { margin-top: 16px; padding: 12px; background: #17171f; border: 1px solid #26262f;
+    border-radius: 10px; font-size: 12px; color: #b8b8c8; white-space: pre-wrap; word-break: break-all; }
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+<h1>优选 IP 测速</h1>
+<div class="tip">
+  填入 Cloudflare 站点地址，点击「检测」。会用你的真实网络逐个测试候选 IP 到 Cloudflare 边缘的延迟，并优先纳入该域名自身的解析 IP。<br>
+  <b>测完把最下方「结果」框整段发给我</b>，我据此更新 abc.json。
+</div>
+
+<div class="row">
+  <input id="host" type="text" spellcheck="false" placeholder="例如 tvdd.us.ci 或 https://tvdd.us.ci/" value="tvdd.us.ci">
+  <button id="run">检测</button>
+</div>
+<div class="quick" id="quick">
+  <button data-h="tvgg.de5.net">tvgg.de5.net</button>
+  <button data-h="vod-box.pages.dev">vod-box.pages.dev</button>
+  <button data-h="tvdd.us.ci">tvdd.us.ci</button>
+  <button data-h="ttys.cn.mt">ttys.cn.mt</button>
+</div>
+
+<div class="quick">
+  <button id="copyAll">复制结果</button>
+</div>
+
+<div id="info" class="info hidden"></div>
+<div class="prog" id="prog">未开始</div>
+<table>
+  <thead><tr><th class="rank">#</th><th>IP</th><th>延迟</th><th>状态</th></tr></thead>
+  <tbody id="tbody"></tbody>
+</table>
+<div id="summary" class="summary hidden"></div>
+
+<script>
+// 已知 Cloudflare 边缘候选池（历史实测累积）
+const BASE_IPS = ["188.114.96.1","104.17.0.1","188.114.97.1","188.114.99.1","104.16.96.1","190.93.244.1","104.16.128.1","162.159.128.1","190.93.245.1","104.16.224.1","104.18.0.1","104.16.64.1","104.16.0.1","104.26.10.1","104.16.160.1","104.20.0.1","104.21.48.1","104.16.192.1","190.93.247.1","104.25.0.1","104.16.32.1","162.159.193.1","104.21.80.1","141.101.121.1","104.24.0.1","104.21.2.72","104.21.30.178","162.159.192.1","104.19.0.1","104.21.0.1","104.21.112.1"];
+const RELAY = 'https://tvgg.de5.net/api/relay?token=vb-relay-7c41f0a9&u=';
+const PROBE = '/cdn-cgi/trace';
+
+function sleep(ms){ return new Promise(r=>setTimeout(r,ms)); }
+
+// 从各种输入里抽出主机名
+function normalizeHost(v){
+  v = (v||'').trim();
+  if (!v) return '';
+  if (!/^https?:\/\//i.test(v)) v = 'https://' + v;
+  try { return new URL(v).hostname.replace(/\/.*$/,''); } catch(e){ return ''; }
+}
+
+// 用中转拉 DoH，拿到域名真实 A 记录
+async function resolveDomain(host){
+  const doh = 'https://dns.google/resolve?name=' + encodeURIComponent(host) + '&type=A';
+  const r = await fetch(RELAY + encodeURIComponent(doh), { cache:'no-store' });
+  if (!r.ok) throw new Error('DoH ' + r.status);
+  const j = await r.json();
+  const ips = (j.Answer||[]).filter(a=>a.type===1).map(a=>a.data);
+  return [...new Set(ips)];
+}
+
+// 用中转访问该域名 /cdn-cgi/trace，确认是 Cloudflare 且可达
+async function checkCf(host){
+  const r = await fetch(RELAY + encodeURIComponent('https://' + host + '/cdn-cgi/trace?_t=' + Date.now()), { cache:'no-store' });
+  if (!r.ok) return { ok:false, status:r.status, text:'' };
+  const t = await r.text();
+  return { ok: /(^|\n)fl=/.test(t), status:r.status, text:t };
+}
+
+// 浏览器连 https://IP/cdn-cgi/trace：能连上会因证书不匹配立刻 reject，耗时≈真实 RTT
+function probeOnce(ip, timeoutMs){
+  return new Promise((resolve)=>{
+    const t0 = performance.now();
+    let done = false;
+    const ctrl = new AbortController();
+    const timer = setTimeout(()=>{ if(!done){ done=true; ctrl.abort(); resolve(null);} }, timeoutMs);
+    fetch('https://' + ip + PROBE + '?t=' + Math.random(), { mode:'no-cors', cache:'no-store', signal: ctrl.signal })
+      .then(()=>{ if(!done){ done=true; clearTimeout(timer); resolve(performance.now()-t0); } })
+      .catch(()=>{ if(!done){ done=true; clearTimeout(timer); resolve(performance.now()-t0); } });
+  });
+}
+
+function classify(ms){
+  if (ms == null) return ['dead','超时'];
+  if (ms < 120) return ['fast','快'];
+  if (ms < 300) return ['mid','中'];
+  return ['slow','慢'];
+}
+
+async function run(){
+  const host = normalizeHost(document.getElementById('host').value);
+  const btn = document.getElementById('run');
+  const prog = document.getElementById('prog');
+  const tbody = document.getElementById('tbody');
+  const info = document.getElementById('info');
+  const summary = document.getElementById('summary');
+
+  if (!host){ prog.textContent = '请输入有效的网址或域名'; return; }
+
+  btn.disabled = true;
+  tbody.innerHTML = '';
+  summary.classList.add('hidden');
+  info.classList.add('hidden');
+  prog.textContent = '正在解析域名…';
+
+  // 1) 查真实解析 + 确认是 Cloudflare
+  let domainIps = [], cfOk = false, cfMsg = '';
+  try {
+    domainIps = await resolveDomain(host);
+    const cf = await checkCf(host);
+    cfOk = cf.ok;
+    cfMsg = cf.ok ? '是 Cloudflare 站点' : ('未确认 Cloudflare（HTTP ' + cf.status + '）');
+  } catch (e){
+    cfMsg = '解析失败：' + e.message;
+  }
+
+  // 2) 候选池：域名自身解析 IP 优先，再并入已知池
+  const ownSet = new Set(domainIps);
+  const candidates = [...domainIps, ...BASE_IPS.filter(ip=>!ownSet.has(ip))]
+    .filter((v,i,a)=>a.indexOf(v)===i);
+
+  info.innerHTML =
+    '<b>目标：</b>' + host + '<br>' +
+    '<b>解析 IP：</b>' + (domainIps.length ? domainIps.join(', ') : '无（可能非 Cloudflare 或解析失败）') + '<br>' +
+    '<b>判定：</b>' + cfMsg + '<br>' +
+    '<b>候选数：</b>' + candidates.length + (domainIps.length?'（含域名自身 IP）':'');
+  info.classList.remove('hidden');
+
+  const results = [];
+  for (let i=0; i<candidates.length; i++){
+    const ip = candidates[i];
+    const isOwn = ownSet.has(ip);
+    prog.textContent = `测试中 ${i+1}/${candidates.length} · ${ip}`;
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td class="rank">${i+1}</td><td class="ip">${ip}${isOwn?' <span class="own">本域</span>':''}</td><td class="ms">…</td><td></td>`;
+    tbody.appendChild(tr);
+    const msCell = tr.children[2], stCell = tr.children[3];
+
+    const times = [];
+    for (let k=0; k<3; k++){
+      const t = await probeOnce(ip, 2500);
+      if (t != null) times.push(t);
+      await sleep(80);
+    }
+    let med = null;
+    if (times.length){ times.sort((a,b)=>a-b); med = times[Math.floor(times.length/2)]; }
+    const [cls, label] = classify(med);
+    msCell.textContent = med == null ? '—' : Math.round(med) + ' ms';
+    msCell.className = 'ms ' + cls;
+    stCell.textContent = label + (times.length? ` (${times.length}/3)`:'');
+    stCell.className = cls;
+    results.push({ ip, ms: med, hits: times.length, own: isOwn });
+    await sleep(30);
+  }
+
+  const ok = results.filter(r=>r.ms!=null).sort((a,b)=>a.ms-b.ms);
+  const dead = results.filter(r=>r.ms==null);
+  const ordered = [...ok, ...dead];
+
+  tbody.innerHTML = '';
+  ordered.forEach((r, i)=>{
+    const [cls, label] = classify(r.ms);
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td class="rank">${i+1}</td><td class="ip">${r.ip}${r.own?' <span class="own">本域</span>':''}</td>`+
+      `<td class="ms ${cls}">${r.ms==null?'—':Math.round(r.ms)+' ms'}</td>`+
+      `<td class="${cls}">${label}</td>`;
+    tbody.appendChild(tr);
+  });
+
+  const pool = ordered.map(r=>r.ip);
+  summary.classList.remove('hidden');
+  summary.textContent =
+    '目标: ' + host + '  判定: ' + cfMsg + '\n' +
+    '可用 ' + ok.length + ' / ' + results.length + '\n' +
+    '按延迟排序 IP 列表（复制这段给我）：\n' +
+    JSON.stringify(pool) + '\n\n' +
+    '明细：\n' + ordered.map(r=>`${r.ip}\t${r.ms==null?'超时':Math.round(r.ms)+'ms'}${r.own?'\t本域':''}`).join('\n');
+
+  prog.textContent = '完成 · 可用 ' + ok.length + ' / ' + results.length;
+  btn.disabled = false;
+}
+
+document.getElementById('run').addEventListener('click', ()=>{ if(!document.getElementById('run').disabled) run(); });
+document.getElementById('host').addEventListener('keydown', (e)=>{ if(e.key==='Enter' && !document.getElementById('run').disabled) run(); });
+document.getElementById('quick').addEventListener('click', (e)=>{
+  const b = e.target.closest('button'); if(!b) return;
+  document.getElementById('host').value = b.dataset.h;
+  run();
+});
+
+document.getElementById('copyAll').addEventListener('click', ()=>{
+  const s = document.getElementById('summary');
+  if (!s.textContent) return;
+  const done = ()=>{ const b=document.getElementById('copyAll'); const t=b.textContent; b.textContent='已复制'; setTimeout(()=>b.textContent=t,1200); };
+  if (navigator.clipboard) navigator.clipboard.writeText(s.textContent).then(done, done);
+  else { const ta=document.createElement('textarea'); ta.value=s.textContent; document.body.appendChild(ta); ta.select(); try{document.execCommand('copy');}catch(e){} document.body.removeChild(ta); done(); }
+});
+</script>
+</body>
+</html>
