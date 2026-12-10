@@ -1,8 +1,8 @@
 {
-  "versionCode": 30,
-  "versionName": "1.29",
-  "note": "优化视频读取速度，倍数播放，全屏位置调整",
-  "apk": "https://dl.tvgg.de5.net/v1.29/main/app-arm64-v8a-release.apk",
-  "apkArm64": "https://dl.tvgg.de5.net/v1.29/main/app-arm64-v8a-release.apk",
-  "apkArm": "https://dl.tvgg.de5.net/v1.29/main/app-armeabi-v7a-release.apk"
+  "versionCode": 31,
+  "versionName": "1.30",
+  "note": "优化分片缓存，拖动快进快退更快出画面。",
+  "apk": "https://dl.tvgg.de5.net/v1.30/main/app-arm64-v8a-release.apk",
+  "apkArm64": "https://dl.tvgg.de5.net/v1.30/main/app-arm64-v8a-release.apk",
+  "apkArm": "https://dl.tvgg.de5.net/v1.30/main/app-armeabi-v7a-release.apk"
 }
