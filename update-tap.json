@@ -1,8 +1,8 @@
 {
-  "versionCode": 31,
-  "versionName": "1.30",
-  "note": "修复小屏播放时全屏按钮一直显示的问题，改为点击画面才出现，4 秒自动收起。",
-  "apk": "https://dl.tvgg.de5.net/v1.30/tap/app-arm64-v8a-release.apk",
-  "apkArm64": "https://dl.tvgg.de5.net/v1.30/tap/app-arm64-v8a-release.apk",
-  "apkArm": "https://dl.tvgg.de5.net/v1.30/tap/app-armeabi-v7a-release.apk"
+  "versionCode": 32,
+  "versionName": "1.31",
+  "note": "倍速按钮移到屏幕右上角，不再遮挡底部控件。",
+  "apk": "https://dl.tvgg.de5.net/v1.31/tap/app-arm64-v8a-release.apk",
+  "apkArm64": "https://dl.tvgg.de5.net/v1.31/tap/app-arm64-v8a-release.apk",
+  "apkArm": "https://dl.tvgg.de5.net/v1.31/tap/app-armeabi-v7a-release.apk"
 }
