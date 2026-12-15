@@ -1,8 +1,8 @@
 {
-  "versionCode": 34,
-  "versionName": "1.33",
-  "note": "修复播放闪退，优化内存占用",
-  "apk": "https://dl.tvgg.de5.net/v1.33/main/app-arm64-v8a-release.apk",
-  "apkArm64": "https://dl.tvgg.de5.net/v1.33/main/app-arm64-v8a-release.apk",
-  "apkArm": "https://dl.tvgg.de5.net/v1.33/main/app-armeabi-v7a-release.apk"
+  "versionCode": 35,
+  "versionName": "1.34",
+  "note": "新增快进15秒/30秒按钮",
+  "apk": "https://dl.tvgg.de5.net/v1.34/main/app-arm64-v8a-release.apk",
+  "apkArm64": "https://dl.tvgg.de5.net/v1.34/main/app-arm64-v8a-release.apk",
+  "apkArm": "https://dl.tvgg.de5.net/v1.34/main/app-armeabi-v7a-release.apk"
 }
