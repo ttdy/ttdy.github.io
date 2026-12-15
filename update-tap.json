@@ -1,8 +1,8 @@
 {
-  "versionCode": 38,
-  "versionName": "1.37",
-  "note": "修复部分机型有时闪退问题。增加跳过片头广告功能",
-  "apk": "https://dl.tvgg.de5.net/v1.37/tap/app-arm64-v8a-release.apk",
-  "apkArm64": "https://dl.tvgg.de5.net/v1.37/tap/app-arm64-v8a-release.apk",
-  "apkArm": "https://dl.tvgg.de5.net/v1.37/tap/app-armeabi-v7a-release.apk"
+  "versionCode": 39,
+  "versionName": "1.38",
+  "note": "优化快进加载速度，减少缓冲等待",
+  "apk": "https://dl.tvgg.de5.net/v1.38/tap/app-arm64-v8a-release.apk",
+  "apkArm64": "https://dl.tvgg.de5.net/v1.38/tap/app-arm64-v8a-release.apk",
+  "apkArm": "https://dl.tvgg.de5.net/v1.38/tap/app-armeabi-v7a-release.apk"
 }
