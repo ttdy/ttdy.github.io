@@ -1,8 +1,8 @@
 {
-  "versionCode": 36,
-  "versionName": "1.35",
-  "note": "优化快进加载速度，减少缓冲等待",
-  "apk": "https://dl.tvgg.de5.net/v1.35/main/app-arm64-v8a-release.apk",
-  "apkArm64": "https://dl.tvgg.de5.net/v1.35/main/app-arm64-v8a-release.apk",
-  "apkArm": "https://dl.tvgg.de5.net/v1.35/main/app-armeabi-v7a-release.apk"
+  "versionCode": 37,
+  "versionName": "1.36",
+  "note": "修复快进后长时间缓冲无法播放的问题",
+  "apk": "https://dl.tvgg.de5.net/v1.36/main/app-arm64-v8a-release.apk",
+  "apkArm64": "https://dl.tvgg.de5.net/v1.36/main/app-arm64-v8a-release.apk",
+  "apkArm": "https://dl.tvgg.de5.net/v1.36/main/app-armeabi-v7a-release.apk"
 }
