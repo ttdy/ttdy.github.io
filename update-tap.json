@@ -1,7 +1,7 @@
 {
   "versionCode": 42,
   "versionName": "1.41",
-  "note": "修复连点左上角无法进入高级区",
+  "note": "修复首页秒开，部分机型闪退",
   "apk": "https://dl.tvgg.de5.net/v1.41/tap/app-arm64-v8a-release.apk",
   "apkArm64": "https://dl.tvgg.de5.net/v1.41/tap/app-arm64-v8a-release.apk",
   "apkArm": "https://dl.tvgg.de5.net/v1.41/tap/app-armeabi-v7a-release.apk"
