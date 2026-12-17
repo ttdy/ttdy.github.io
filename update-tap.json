@@ -1,8 +1,8 @@
 {
   "versionCode": 65,
-  "versionName": "1.79",
-  "note": "Update build.gradle ",
-  "apk": "https://dl.tvgg.de5.net/v1.79/tap/app-arm64-v8a-release.apk",
-  "apkArm64": "https://dl.tvgg.de5.net/v1.79/tap/app-arm64-v8a-release.apk",
-  "apkArm": "https://dl.tvgg.de5.net/v1.79/tap/app-armeabi-v7a-release.apk"
+  "versionName": "1.8",
+  "note": "修复点击快进+30跳过片头后，上下集选项失效问题",
+  "apk": "https://dl.tvgg.de5.net/v1.44/tap/app-arm64-v8a-release.apk",
+  "apkArm64": "https://dl.tvgg.de5.net/v1.44/tap/app-arm64-v8a-release.apk",
+  "apkArm": "https://dl.tvgg.de5.net/v1.44/tap/app-armeabi-v7a-release.apk"
 }
