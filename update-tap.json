@@ -1,7 +1,7 @@
 {
   "versionCode": 44,
   "versionName": "1.8",
-  "note": "chore: 发布连点版 v1.8 (vc44) ",
+  "note": "修复点击快进+30复跳过片头后，上下集选项失效",
   "apk": "https://dl.tvgg.de5.net/v1.8/tap/app-arm64-v8a-release.apk",
   "apkArm64": "https://dl.tvgg.de5.net/v1.8/tap/app-arm64-v8a-release.apk",
   "apkArm": "https://dl.tvgg.de5.net/v1.8/tap/app-armeabi-v7a-release.apk"
