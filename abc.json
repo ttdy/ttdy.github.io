@@ -74,29 +74,6 @@
       }
     ]
   },
-  "shandian": {
-    "name": "闪电资源",
-    "api": "https://sdzyapi.com/api.php/provide/vod/",
-    "format": "json",
-    "cats": [
-      {
-        "id": "1",
-        "name": "电影"
-      },
-      {
-        "id": "2",
-        "name": "电视剧"
-      },
-      {
-        "id": "3",
-        "name": "综艺"
-      },
-      {
-        "id": "74",
-        "name": "擦边短剧"
-      }
-    ]
-  },
   "liangzi": {
     "name": "量子资源",
     "api": "http://cj.lziapi.com/api.php/provide/vod/",
