@@ -1,7 +1,7 @@
 {
   "versionCode": 66,
   "versionName": "1.8",
-  "note": "修复点击快进+30跳过片头后，上下集选项失效问题 ",
+  "note": "feat: 新增 3 秒启动图，支持远程 abc.json 控制与图片缓存 ",
   "apk": "https://dl.tvgg.de5.net/v1.8/tap/app-arm64-v8a-release.apk?vc=66",
   "apkArm64": "https://dl.tvgg.de5.net/v1.8/tap/app-arm64-v8a-release.apk?vc=66",
   "apkArm": "https://dl.tvgg.de5.net/v1.8/tap/app-armeabi-v7a-release.apk?vc=66"
