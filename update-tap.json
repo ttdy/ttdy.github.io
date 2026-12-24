@@ -1,8 +1,8 @@
 {
-  "versionCode": 68,
-  "versionName": "1.8",
-  "note": "将播放页快进 +15/+30 秒改为 -20/+20 秒 ",
-  "apk": "https://dl.tvgg.de5.net/v1.8/tap/app-arm64-v8a-release.apk?vc=68",
-  "apkArm64": "https://dl.tvgg.de5.net/v1.8/tap/app-arm64-v8a-release.apk?vc=68",
-  "apkArm": "https://dl.tvgg.de5.net/v1.8/tap/app-armeabi-v7a-release.apk?vc=68"
+  "versionCode": 69,
+  "versionName": "1.88",
+  "note": "Update build.gradle ",
+  "apk": "https://dl.tvgg.de5.net/v1.88/tap/app-arm64-v8a-release.apk?vc=69",
+  "apkArm64": "https://dl.tvgg.de5.net/v1.88/tap/app-arm64-v8a-release.apk?vc=69",
+  "apkArm": "https://dl.tvgg.de5.net/v1.88/tap/app-armeabi-v7a-release.apk?vc=69"
 }
