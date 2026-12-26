@@ -27,14 +27,18 @@
       "21"
     ]
   },
-  "feifan": {
-    "name": "非凡资源",
-    "api": "https://cj.ffzyapi.com/api.php/provide/vod/",
+  "maotai": {
+    "name": "茅台资源",
+    "api": "https://caiji.maotaizy.cc/api.php/provide/vod",
     "format": "json",
     "cats": [
       {
-        "id": "36",
-        "name": "短剧"
+        "id": "55",
+        "name": "擦边短剧"
+      },
+      {
+        "id": "37",
+        "name": "短剧大全"
       },
       {
         "id": "2",
@@ -50,18 +54,14 @@
       }
     ]
   },
-  "maotai": {
-    "name": "茅台资源",
-    "api": "https://caiji.maotaizy.cc/api.php/provide/vod",
+  "feifan": {
+    "name": "非凡资源",
+    "api": "https://cj.ffzyapi.com/api.php/provide/vod/",
     "format": "json",
     "cats": [
       {
-        "id": "55",
-        "name": "擦边短剧"
-      },
-      {
-        "id": "37",
-        "name": "短剧大全"
+        "id": "36",
+        "name": "短剧"
       },
       {
         "id": "2",
