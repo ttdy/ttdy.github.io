@@ -152,6 +152,29 @@
         }
       ]
     },
+    "lsb": {
+      "name": "lsb资源",
+      "api": "https://apilsbzy3.com/api.php/provide/vod",
+      "format": "json",
+      "cats": [
+        {
+          "id": "29",
+          "name": "电影"
+        },
+        {
+          "id": "31",
+          "name": "明星换脸"
+        },
+        {
+          "id": "38",
+          "name": "网暴视频"
+        },
+        {
+          "id": "39",
+          "name": "解说"
+        }
+      ]
+    },
     "senlin": {
       "name": "senlin资源",
       "api": "https://slapibf.com/api.php/provide/vod",
@@ -184,29 +207,6 @@
         {
           "id": "58",
           "name": "网曝系列"
-        }
-      ]
-    },
-    "lsb": {
-      "name": "lsb资源",
-      "api": "https://apilsbzy3.com/api.php/provide/vod",
-      "format": "json",
-      "cats": [
-        {
-          "id": "29",
-          "name": "电影"
-        },
-        {
-          "id": "31",
-          "name": "明星换脸"
-        },
-        {
-          "id": "38",
-          "name": "网暴视频"
-        },
-        {
-          "id": "39",
-          "name": "解说"
         }
       ]
     }
