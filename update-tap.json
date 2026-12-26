@@ -1,7 +1,7 @@
 {
-  "versionCode": 72,
+  "versionCode": 68,
   "versionName": "1.91",
-  "note": "Update build.gradle ",
+  "note": "修复bug",
   "apk": "https://dl.tvgg.de5.net/v1.91/tap/app-arm64-v8a-release.apk?vc=72",
   "apkArm64": "https://dl.tvgg.de5.net/v1.91/tap/app-arm64-v8a-release.apk?vc=72",
   "apkArm": "https://dl.tvgg.de5.net/v1.91/tap/app-armeabi-v7a-release.apk?vc=72"
