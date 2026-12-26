@@ -1,8 +1,8 @@
 {
-  "versionCode": 70,
-  "versionName": "1.89",
-  "note": "Update server.js ",
-  "apk": "https://dl.tvgg.de5.net/v1.89/tap/app-arm64-v8a-release.apk?vc=70",
-  "apkArm64": "https://dl.tvgg.de5.net/v1.89/tap/app-arm64-v8a-release.apk?vc=70",
-  "apkArm": "https://dl.tvgg.de5.net/v1.89/tap/app-armeabi-v7a-release.apk?vc=70"
+  "versionCode": 72,
+  "versionName": "1.91",
+  "note": "Update build.gradle ",
+  "apk": "https://dl.tvgg.de5.net/v1.91/tap/app-arm64-v8a-release.apk?vc=72",
+  "apkArm64": "https://dl.tvgg.de5.net/v1.91/tap/app-arm64-v8a-release.apk?vc=72",
+  "apkArm": "https://dl.tvgg.de5.net/v1.91/tap/app-armeabi-v7a-release.apk?vc=72"
 }
