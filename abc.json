@@ -27,14 +27,18 @@
       "21"
     ]
   },
-  "feifan": {
-    "name": "非凡资源",
-    "api": "https://cj.ffzyapi.com/api.php/provide/vod/",
+  "maotai": {
+    "name": "茅台资源",
+    "api": "https://caiji.maotaizy.cc/api.php/provide/vod",
     "format": "json",
     "cats": [
       {
-        "id": "36",
-        "name": "短剧"
+        "id": "55",
+        "name": "擦边短剧"
+      },
+      {
+        "id": "37",
+        "name": "短剧大全"
       },
       {
         "id": "2",
@@ -50,18 +54,14 @@
       }
     ]
   },
-  "maotai": {
-    "name": "茅台资源",
-    "api": "https://caiji.maotaizy.cc/api.php/provide/vod",
+  "feifan": {
+    "name": "非凡资源",
+    "api": "https://cj.ffzyapi.com/api.php/provide/vod/",
     "format": "json",
     "cats": [
       {
-        "id": "55",
-        "name": "擦边短剧"
-      },
-      {
-        "id": "37",
-        "name": "短剧大全"
+        "id": "36",
+        "name": "短剧"
       },
       {
         "id": "2",
@@ -152,6 +152,29 @@
         }
       ]
     },
+    "lsb": {
+      "name": "lsb资源",
+      "api": "https://apilsbzy3.com/api.php/provide/vod",
+      "format": "json",
+      "cats": [
+        {
+          "id": "29",
+          "name": "电影"
+        },
+        {
+          "id": "31",
+          "name": "明星换脸"
+        },
+        {
+          "id": "38",
+          "name": "网暴视频"
+        },
+        {
+          "id": "39",
+          "name": "解说"
+        }
+      ]
+    },
     "senlin": {
       "name": "senlin资源",
       "api": "https://slapibf.com/api.php/provide/vod",
@@ -186,36 +209,13 @@
           "name": "网曝系列"
         }
       ]
-    },
-    "lsb": {
-      "name": "lsb资源",
-      "api": "https://apilsbzy3.com/api.php/provide/vod",
-      "format": "json",
-      "cats": [
-        {
-          "id": "29",
-          "name": "电影"
-        },
-        {
-          "id": "31",
-          "name": "明星换脸"
-        },
-        {
-          "id": "38",
-          "name": "网暴视频"
-        },
-        {
-          "id": "39",
-          "name": "解说"
-        }
-      ]
     }
   },
   "cfIpPool": [
+    "188.114.96.1",
     "188.114.99.1",
-    "188.114.97.1",
     "104.17.0.1",
-    "188.114.97.1",
+    "104.21.0.1",
     "108.162.192.1",
     "104.26.0.1",
     "104.26.10.1",
@@ -228,6 +228,6 @@
   ],
   "splash": {
     "enabled": true,
-    "url": "https://ttys.pvf.cc/splash.png?t=20261227"
+    "url": "https://ttys.pvf.cc/splash.png?t=20261228"
   }
 }
